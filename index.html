@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talent Development Leadership Assessment Tool</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #F4F1EA;
+    --card-bg: #FFFFFF;
+    --border: #D8D3C5;
+    --text-primary: #2C2C2A;
+    --text-secondary: #5F5E5A;
+    --potential: #185FA5;
+    --feedback: #0F6E56;
+    --expansion: #993C1D;
+    --invests: #6E3FA3;
+    --preskills: #B8860B;
+    --accent: #534AB7;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+  }
+
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0 0 2rem;
+  }
+
+  .name-field {
+    margin-bottom: 2rem;
+  }
+
+  .name-field label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .name-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: var(--card-bg);
+    color: var(--text-primary);
+  }
+
+  .dim-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .dim-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dim-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dim-card.potential .dim-dot { background: var(--potential); }
+  .dim-card.feedback .dim-dot { background: var(--feedback); }
+  .dim-card.expansion .dim-dot { background: var(--expansion); }
+  .dim-card.invests .dim-dot { background: var(--invests); }
+  .dim-card.preskills .dim-dot { background: var(--preskills); }
+
+  .behavior {
+    margin-bottom: 1.25rem;
+  }
+
+  .behavior:last-child {
+    margin-bottom: 0;
+  }
+
+  .behavior-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    gap: 12px;
+  }
+
+  .behavior-row label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .behavior-row .value {
+    font-size: 16px;
+    font-weight: 600;
+    min-width: 28px;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .chart-wrap {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    position: relative;
+    height: 420px;
+    box-shadow: 0 8px 24px rgba(44, 44, 42, 0.06);
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .summary-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .summary-card .label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .summary-card .item {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+
+  .summary-card .empty {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .footer-note {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .dim-card, .summary-card, .chart-wrap { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Talent development assessment tool</h1>
+  <p class="subtitle">Based on Chamorro-Premuzic's "5 Ways to Develop Talent for an Unpredictable Future" (HBR, 2023): Focus on Potential, Provide Crucial Feedback, Talent Expansion, Invests in Others' Growth, and Builds Future-Ready Skills. Rate each behavior from 1 (rarely) to 10 (consistently).</p>
+
+  <div class="name-field">
+    <label for="leaderName">Leader being assessed (role/context, no names needed)</label>
+    <input type="text" id="leaderName" placeholder="e.g. Squad leader, retail shift supervisor, team captain">
+  </div>
+
+  <div id="dimensions"></div>
+
+  <div class="chart-wrap">
+    <canvas id="radarChart" role="img" aria-label="Radar chart showing ratings across the five talent development dimensions">Radar chart of leadership ratings.</canvas>
+  </div>
+
+  <div class="summary" id="summary"></div>
+
+  <p class="footer-note">Use this profile to guide your coaching conversation: where are the strengths to build on, and where might small changes have the biggest impact?</p>
+
+</div>
+
+<script>
+const dims = [
+  {
+    key: 'potential',
+    title: 'Focus on Potential',
+    color: '#185FA5',
+    bg: 'rgba(24, 95, 165, 0.15)',
+    behaviors: [
+      { id: 'pot1', label: 'Evaluates people on curiosity, resilience, and adaptability, not just past results' },
+      { id: 'pot2', label: 'Gives stretch assignments to people without a proven track record yet' },
+      { id: 'pot3', label: 'Looks past current job title or credentials when assessing capability' }
+    ]
+  },
+  {
+    key: 'feedback',
+    title: 'Provide Crucial Feedback',
+    color: '#0F6E56',
+    bg: 'rgba(15, 110, 86, 0.15)',
+    behaviors: [
+      { id: 'fb1', label: 'Shares specific, data-informed feedback rather than vague impressions' },
+      { id: 'fb2', label: 'Delivers feedback people need to hear, even when it is unwelcome' },
+      { id: 'fb3', label: 'Follows up to make sure feedback leads to an actual change in behavior' }
+    ]
+  },
+  {
+    key: 'expansion',
+    title: 'Talent Expansion',
+    color: '#993C1D',
+    bg: 'rgba(153, 60, 29, 0.15)',
+    behaviors: [
+      { id: 'exp1', label: 'Encourages people to build new skills rather than over-relying on existing strengths' },
+      { id: 'exp2', label: 'Exposes people to tasks or projects outside their usual lane' },
+      { id: 'exp3', label: 'Treats skill-building as a continuous expectation, not a one-time event' }
+    ]
+  },
+  {
+    key: 'invests',
+    title: "Invests in Others' Growth",
+    color: '#6E3FA3',
+    bg: 'rgba(110, 63, 163, 0.15)',
+    behaviors: [
+      { id: 'inv1', label: "Spends real time developing the people they are responsible for" },
+      { id: 'inv2', label: 'Creates psychological safety so people can take risks and admit mistakes' },
+      { id: 'inv3', label: 'Removes obstacles so others can do their best work' }
+    ]
+  },
+  {
+    key: 'preskills',
+    title: 'Builds Future-Ready Skills',
+    color: '#B8860B',
+    bg: 'rgba(184, 134, 11, 0.15)',
+    behaviors: [
+      { id: 'pre1', label: 'Actively develops their own skills ahead of what the role currently requires' },
+      { id: 'pre2', label: 'Stays open to changing their approach rather than repeating what worked in the past' },
+      { id: 'pre3', label: 'Models learning agility and curiosity for the people around them' }
+    ]
+  }
+];
+
+const dimContainer = document.getElementById('dimensions');
+
+dims.forEach(function(dim) {
+  const card = document.createElement('div');
+  card.className = 'dim-card ' + dim.key;
+
+  let html = '<h2><span class="dim-dot"></span>' + dim.title + '</h2>';
+  dim.behaviors.forEach(function(b) {
+    html += '<div class="behavior">';
+    html += '<div class="behavior-row">';
+    html += '<label for="' + b.id + '">' + b.label + '</label>';
+    html += '<span class="value" id="' + b.id + '-out">5</span>';
+    html += '</div>';
+    html += '<input type="range" min="1" max="10" step="1" value="5" id="' + b.id + '">';
+    html += '</div>';
+  });
+  card.innerHTML = html;
+  dimContainer.appendChild(card);
+});
+
+let radarChart;
+const labels = dims.map(function(d) { return d.title; });
+
+function getDimAverage(dim) {
+  const vals = dim.behaviors.map(function(b) {
+    return parseInt(document.getElementById(b.id).value, 10);
+  });
+  return vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
+}
+
+function update() {
+  const averages = dims.map(getDimAverage);
+
+  dims.forEach(function(dim) {
+    dim.behaviors.forEach(function(b) {
+      const val = document.getElementById(b.id).value;
+      document.getElementById(b.id + '-out').textContent = val;
+    });
+  });
+
+  if (!radarChart) {
+    const canvas = document.getElementById('radarChart');
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 220);
+    gradient.addColorStop(0, 'rgba(83, 74, 183, 0.45)');
+    gradient.addColorStop(1, 'rgba(83, 74, 183, 0.08)');
+
+    radarChart = new Chart(canvas, {
+      type: 'radar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Rating',
+          data: averages,
+          backgroundColor: gradient,
+          borderColor: '#534AB7',
+          pointBackgroundColor: '#FFFFFF',
+          pointBorderColor: '#534AB7',
+          pointBorderWidth: 2,
+          borderWidth: 3,
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        elements: {
+          line: { tension: 0.05 }
+        },
+        scales: {
+          r: {
+            min: 0,
+            max: 10,
+            startAngle: 180,
+            ticks: { stepSize: 2, backdropColor: 'rgba(244, 241, 234, 0.8)' },
+            grid: { color: 'rgba(216, 211, 197, 0.6)' },
+            angleLines: { color: 'rgba(216, 211, 197, 0.6)' },
+            pointLabels: { font: { size: 14, weight: '600' }, color: '#2C2C2A' }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#2C2C2A',
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: false
+          }
+        }
+      },
+      plugins: [{
+        id: 'shadowPlugin',
+        beforeDatasetsDraw(chart) {
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.shadowColor = 'rgba(83, 74, 183, 0.35)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 6;
+        },
+        afterDatasetsDraw(chart) {
+          chart.ctx.restore();
+        }
+      }]
+    });
+  } else {
+    radarChart.data.datasets[0].data = averages;
+    radarChart.update();
+  }
+
+  const sorted = dims.map(function(d, i) {
+    return { title: d.title, score: averages[i] };
+  }).sort(function(a, b) { return b.score - a.score; });
+
+  const strengths = sorted.filter(function(d) { return d.score >= 7; });
+  const development = sorted.filter(function(d) { return d.score < 7; });
+
+  let summaryHtml = '';
+
+  summaryHtml += '<div class="summary-card">';
+  summaryHtml += '<p class="label">Strengths to leverage</p>';
+  if (strengths.length > 0) {
+    strengths.forEach(function(s) {
+      summaryHtml += '<p class="item">' + s.title + ' (' + s.score.toFixed(1) + ')</p>';
+    });
+  } else {
+    summaryHtml += '<p class="empty">No areas above 7 yet</p>';
+  }
+  summaryHtml += '</div>';
+
+  summaryHtml += '<div class="summary-card">';
+  summaryHtml += '<p class="label">Growth opportunities</p>';
+  if (development.length > 0) {
+    development.forEach(function(s) {
+      summaryHtml += '<p class="item">' + s.title + ' (' + s.score.toFixed(1) + ')</p>';
+    });
+  } else {
+    summaryHtml += '<p class="empty">All areas rated 7 or above</p>';
+  }
+  summaryHtml += '</div>';
+
+  document.getElementById('summary').innerHTML = summaryHtml;
+}
+
+dims.forEach(function(dim) {
+  dim.behaviors.forEach(function(b) {
+    document.getElementById(b.id).addEventListener('input', update);
+  });
+});
+
+update();
+</script>
+</body>
+</html>
